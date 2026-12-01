@@ -18,8 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         version:
-          - '1.12'
           - '1.13'
+          - '~1.14.0-0'
         os:
           - ubuntu-latest
         arch:
@@ -31,8 +31,9 @@ jobs:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
       - uses: julia-actions/julia-downgrade-compat@v2
-        if: ${{ matrix.version == '1.12' }}
+        if: ${{ matrix.version == '1.13' }}
+        with:
+          projects: '.,test'
       - uses: julia-actions/cache@v1
       - name: Run tests
-        run: |
-          julia --project=. -e 'using Pkg; Pkg.test()'
+        run: julia --project=. -e 'using Pkg; Pkg.test(; allow_reresolve=${{ matrix.version != '1.13' }})'

@@ -3,6 +3,9 @@ uuid = "d194c7c1-4081-4169-ba52-101f65b44e42"
 version = "0.1.9"
 authors = ["Frankie Robertson"]
 
+[workspace]
+projects = ["test"]
+
 [deps]
 AlgebraOfGraphics = "cbdf2221-f076-402e-a563-3d30da359d67"
 ColorTypes = "3da002f7-5984-5a60-b8a6-cbb66c0b333f"
@@ -19,7 +22,6 @@ Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 
 [compat]
 AlgebraOfGraphics = "^0.13"
-Aqua = "^0.8.16"
 ColorTypes = "0.12.1"
 ComputerAdaptiveTesting = "^0.4.1"
 DataFrames = "1.6.1"
@@ -27,18 +29,8 @@ Distributions = "^0.25.88"
 DocStringExtensions = "^0.9"
 FillArrays = "^1.5.0"
 FittedItemBanks = "^0.7.3"
-JET = "0.11.5, 0.12"
 Makie = "^0.24"
 PrecompileTools = "^1"
 PsychometricsBazaarBase = "^0.8"
 Random = "^1.11"
-Test = "^1.11"
-julia = "^1.12"
-
-[extras]
-Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
-JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
-Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
-
-[targets]
-test = ["Aqua", "JET", "Test"]
+julia = "^1.13"

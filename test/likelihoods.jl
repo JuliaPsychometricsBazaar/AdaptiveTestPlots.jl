@@ -10,8 +10,7 @@ using ComputerAdaptiveTesting.Responses: BareResponses
 using PsychometricsBazaarBase.Integrators: even_grid
 
 function dummy_tracked_responses()
-    spec = SimpleItemBankSpec(StdModel4PL(), OneDimContinuousDomain(), BooleanResponse())
-    item_bank = dummy_item_bank(Random.default_rng(42), spec, 3)
+    item_bank = dummy_item_bank(Random.default_rng(42), ItemBank4PL, 3)
     responses = BareResponses(BooleanResponse(), [1, 2, 3], [true, false, true])
     TrackedResponses(responses, item_bank, NullAbilityTracker())
 end

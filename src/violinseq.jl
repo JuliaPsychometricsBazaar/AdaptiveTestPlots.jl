@@ -40,12 +40,11 @@ function Makie.plot!(plot::ViolinSeq)
         # for horizontal violin just flip all components
         point_func = Point2f
         if orientation === :horizontal
-            point_func = flip_xy ∘ point_func
+            point_func = reverse ∘ Point2f
         end
 
         specs = map(eachindex(steps)) do idx
             ys = @view all_ys[:, idx]
-            vertices = point_func.(xs, ys)
             return (;
                 step = step_bar[idx],
                 color = to_color(color),

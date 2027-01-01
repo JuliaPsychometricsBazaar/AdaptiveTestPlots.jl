@@ -95,20 +95,6 @@ end
 """
 $(TYPEDSIGNATURES)
 """
-function ability_evolution(recording::CatRecording)
-    # XXX: USE THE DF
-    plt = (data(DF) *
-           visual(Lines) *
-           mapping(:step, :ability_est, color = :respondent => nonnumeric))
-    conv_lines_fig = draw(plt)
-    conv_lines_fig
-end
-
-ability_evolution(recorder::CatRecorder) = ability_evolution(recorder.recording)
-
-"""
-$(TYPEDSIGNATURES)
-"""
 function lh_evolution_interactive(recording; abilities = nothing)
     conv_dist_fig = Figure(size = (1000, 700))
     ax = Axis(conv_dist_fig[1, 1])
@@ -142,9 +128,6 @@ function lh_evolution_interactive(recording; abilities = nothing)
     cur_likelihood_ys = @lift(@view recording.likelihoods[:, $cur_col_idx])
     cur_raw_likelihood_ys = @lift(@view recording.raw_likelihoods[:, $cur_col_idx])
     cur_response_ys = @lift(@view recording.item_responses[:, $cur_col_idx])
-    if abilities !== nothing
-        cur_ability = @lift(abilities[$respondent])
-    end
     function mk_get_correctness(correct)
         function get_correctness(time_step, respondent)
             difficulty = @view recording.item_difficulties[1:time_step, respondent]
@@ -161,6 +144,7 @@ function lh_evolution_interactive(recording; abilities = nothing)
     correct_items = scatter!(ax, cur_prev_correct, [0.0], color = :green)
     incorrect_items = scatter!(ax, cur_prev_incorrect, [0.0], color = :red)
     if abilities !== nothing
+        cur_ability = @lift(abilities[$respondent])
         actual_ability_line = vlines!(ax, cur_ability)
     end
 

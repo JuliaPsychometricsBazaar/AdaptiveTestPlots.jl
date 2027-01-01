@@ -293,6 +293,9 @@ function default_plot_item_response_cb(ax, item_bank, item, lim_lo, lim_hi, grid
     plot_item_response(ir, ax, xs, item_label, item_lines)
 end
 
+comparison_bank(bank) = bank
+comparison_bank(entry::Tuple) = entry[2]
+
 """
 $(TYPEDSIGNATURES)
 
@@ -301,7 +304,7 @@ the options, see: `plot_item_bank`.
 """
 function plot_item_bank_comparison(
     item_banks::AbstractVector;
-    items = eachindex(item_bank),
+    items = eachindex(comparison_bank(first(item_banks))),
     labeller = index_labeller,
     include_outcome_toggles = true,
     include_item_toggles = false,
@@ -321,7 +324,7 @@ function plot_item_bank_comparison(
             if idx in ignore_domain_indices
                 continue
             end
-            ib_lim_lo, ib_lim_hi = item_bank_domain(item_bank; items = items)
+            ib_lim_lo, ib_lim_hi = item_bank_domain(comparison_bank(item_bank); items = items)
             lim_lo = min(lim_lo, ib_lim_lo)
             lim_hi = max(lim_hi, ib_lim_hi)
         end
@@ -335,14 +338,9 @@ function plot_item_bank_comparison(
     outcomes = Array{Union{Makie.Lines, Makie.Heatmap}}(
         undef, length(item_banks), 2, length(items))
     some_heatmap = nothing
-    for (ibi, item_bank) in enumerate(item_banks)
-        local maybe_title
-        if item_bank isa Tuple
-            maybe_title = (; title=item_bank[1])
-            item_bank = item_bank[2]
-        else
-            maybe_title = (;)
-        end
+    for (ibi, entry) in enumerate(item_banks)
+        item_bank = comparison_bank(entry)
+        maybe_title = entry isa Tuple ? (; title = entry[1]) : (;)
         ax = Axis(left_panel[ibi, 1]; maybe_title...)
         if !(lim_lo isa AbstractVector)
             xlims!(ax, lim_lo, lim_hi)
@@ -376,10 +374,11 @@ function plot_item_bank_comparison(
 
     # Connect widgets
     for (i, outcome_toggle) in enumerate(toggle_grid_observables(outcome_grid, 2))
-        for (j, item_toggle) in enumerate(toggle_grid_observables(item_grid, items))
+        for (j, item_toggle) in enumerate(toggle_grid_observables(item_grid, length(items)))
             for ibi in eachindex(item_banks)
-                connect!(outcomes[ibi, i, j].visible,
-                    @lift $(outcome_toggle) && $(item_toggle))
+                onany(outcome_toggle, item_toggle; update = true) do outcome_active, item_active
+                    outcomes[ibi, i, j].visible = outcome_active && item_active
+                end
             end
         end
     end
